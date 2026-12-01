@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.sp
 @Composable
 fun LoginView(
     viewModel: LoginViewModel,
-    onLoginSuccess: () -> Unit
+    onLoginSuccess: (username: String) -> Unit
 ) {
     val context = LocalContext.current
 

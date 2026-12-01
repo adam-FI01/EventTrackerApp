@@ -5,14 +5,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.adamfineeventtrackerapp.data.EventListItem
 import com.example.adamfineeventtrackerapp.data.EventRepository
 import com.example.adamfineeventtrackerapp.reminders.ReminderScheduler
+import kotlinx.coroutines.launch
 
 // Event list logic
 class EventListViewModel(
+    private val username: String,
     private val repository: EventRepository,
     private val reminderScheduler: ReminderScheduler
 ) : ViewModel() {
@@ -20,8 +23,7 @@ class EventListViewModel(
     var searchQuery by mutableStateOf("")
         private set
 
-    // true = upcoming; false = past
-    // TLDR: this is the binary switch
+    // true = upcoming, false = past
     var showUpcoming by mutableStateOf(true)
         private set
 
@@ -33,16 +35,17 @@ class EventListViewModel(
         private set
 
     init {
-        repository.loadEvents()
-        refreshEvents()
+        viewModelScope.launch {
+            repository.loadEvents(username)
+            refreshEvents()
+        }
     }
 
     fun onSearchQueryChange(query: String) {
         searchQuery = query
         refreshEvents()
 
-        // Switch tabs if the other one has matches
-        // added because it looked cleaner from the UI perspective
+        // Switch tabs if only the other one has matches
         if (events.isEmpty() && query.isNotBlank()) {
             val otherTab = repository.search(query, !showUpcoming)
             if (otherTab.isNotEmpty()) {
@@ -58,25 +61,31 @@ class EventListViewModel(
     }
 
     fun addEvent(name: String, date: String, time: String, location: String) {
-        val newId = repository.addEvent(name, date, time, location)
-        refreshEvents()
-        message = if (newId == null) {
-            "Could not save event. Please try again."
-        } else {
-            scheduleReminder(newId, name, date, time, successText = "Saved! SMS alert scheduled.")
+        viewModelScope.launch {
+            val newId = repository.addEvent(username, name, date, time, location)
+            refreshEvents()
+            message = if (newId == null) {
+                "Could not save event. Please try again."
+            } else {
+                scheduleReminder(newId, name, date, time, successText = "Saved! SMS alert scheduled.")
+            }
         }
     }
 
     fun updateEvent(id: Int, name: String, date: String, time: String, location: String) {
-        repository.updateEvent(id, name, date, time, location)
-        refreshEvents()
-        message = scheduleReminder(id, name, date, time, successText = "Updated! SMS alert rescheduled.")
+        viewModelScope.launch {
+            repository.updateEvent(username, id, name, date, time, location)
+            refreshEvents()
+            message = scheduleReminder(id, name, date, time, successText = "Updated! SMS alert rescheduled.")
+        }
     }
 
     fun deleteEvent(id: Int) {
-        repository.deleteEvent(id)
-        reminderScheduler.cancel(id)
-        refreshEvents()
+        viewModelScope.launch {
+            repository.deleteEvent(username, id)
+            reminderScheduler.cancel(id)
+            refreshEvents()
+        }
     }
 
     fun onMessageShown() { message = null }
@@ -94,9 +103,9 @@ class EventListViewModel(
         }
 
     companion object {
-        fun factory(repository: EventRepository, reminderScheduler: ReminderScheduler): ViewModelProvider.Factory =
+        fun factory(username: String, repository: EventRepository, reminderScheduler: ReminderScheduler): ViewModelProvider.Factory =
             viewModelFactory {
-                initializer { EventListViewModel(repository, reminderScheduler) }
+                initializer { EventListViewModel(username, repository, reminderScheduler) }
             }
     }
 }
