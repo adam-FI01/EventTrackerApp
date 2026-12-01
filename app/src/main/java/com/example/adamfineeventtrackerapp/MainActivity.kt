@@ -1,5 +1,6 @@
 package com.example.adamfineeventtrackerapp
 
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,8 +9,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.example.adamfineeventtrackerapp.data.AppDatabase
 import com.example.adamfineeventtrackerapp.data.AuthRepository
-import com.example.adamfineeventtrackerapp.data.DatabaseHelper
 import com.example.adamfineeventtrackerapp.data.EventRepository
 import com.example.adamfineeventtrackerapp.reminders.ReminderScheduler
 import com.example.adamfineeventtrackerapp.ui.events.EventListScreen
@@ -27,9 +28,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        val db = DatabaseHelper(applicationContext)
-        val authRepository = AuthRepository(db)
-        val eventRepository = EventRepository(db)
+        val db = AppDatabase.create(applicationContext)
+        val authRepository = AuthRepository(db.userDao())
+        val eventRepository = EventRepository(db.eventDao())
         val reminderScheduler = ReminderScheduler(applicationContext)
 
         setContent {
@@ -40,13 +41,14 @@ class MainActivity : ComponentActivity() {
                     composable(ROUTE_LOGIN) {
                         LoginView(
                             viewModel = viewModel(factory = LoginViewModel.factory(authRepository)),
-                            onLoginSuccess = { navController.navigate(ROUTE_EVENTS) }
+                            onLoginSuccess = { username -> navController.navigate("events/${Uri.encode(username)}") }
                         )
                     }
 
-                    composable(ROUTE_EVENTS) {
+                    composable(ROUTE_EVENTS) { entry ->
+                        val username = entry.arguments?.getString("username").orEmpty()
                         EventListScreen(
-                            viewModel = viewModel(factory = EventListViewModel.factory(eventRepository, reminderScheduler)),
+                            viewModel = viewModel(factory = EventListViewModel.factory(username, eventRepository, reminderScheduler)),
                             onOpenSettings = { navController.navigate(ROUTE_SETTINGS) }
                         )
                     }
@@ -69,7 +71,7 @@ class MainActivity : ComponentActivity() {
 
     private companion object {
         const val ROUTE_LOGIN = "login"
-        const val ROUTE_EVENTS = "events"
+        const val ROUTE_EVENTS = "events/{username}"
         const val ROUTE_SETTINGS = "settings"
     }
 }
