@@ -1,0 +1,11 @@
+source "https://rubygems.org"
+
+# Same Jekyll setup GitHub Pages uses
+gem "github-pages", group: :jekyll_plugins
+gem "webrick"
+
+# Needed on newer Ruby versions
+gem "csv"
+gem "base64"
+gem "bigdecimal"
+gem "logger"
