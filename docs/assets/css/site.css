@@ -1,0 +1,159 @@
+:root {
+  --bg: #0f1115;
+  --card: #181b21;
+  --text: #e6e8eb;
+  --muted: #9aa3ad;
+  --accent: #6ea8fe;
+  --border: #2a2f37;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+}
+
+header {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+}
+
+nav {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
+
+nav .brand { font-weight: 700; margin-right: auto; color: var(--text); }
+nav a { color: var(--muted); text-decoration: none; }
+nav a:hover, nav a.active { color: var(--accent); }
+
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 20px 60px;
+}
+
+h1 { margin-top: 0; line-height: 1.2; }
+h2 { margin-top: 40px; }
+a { color: var(--accent); }
+
+.subtitle { color: var(--muted); margin-top: -8px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin: 16px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.grid .card { margin: 0; }
+.grid .card h3 { margin-top: 0; }
+
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+
+.button {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.95em;
+}
+
+.button:hover { background: var(--accent); color: var(--bg); }
+
+.video {
+  position: relative;
+  padding-top: 56.25%;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9em;
+  padding: 20px;
+}
+
+/* About */
+.about {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.about .shot { flex: 0 0 140px; margin: 0; }
+.about p { margin: 0 0 10px; }
+
+@media (max-width: 600px) {
+  .about { flex-direction: column; align-items: flex-start; }
+}
+
+/* Screenshots */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 220px));
+  justify-content: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+
+/* For wider screenshots, like code or file trees */
+.shots.wide {
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  align-items: start;
+}
+
+.shot { margin: 0; }
+
+/* Takes a whole row, for screenshots with small text */
+.shot.full { grid-column: 1 / -1; }
+
+.shot img {
+  width: 100%;
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.shot.round img {
+  border-radius: 50%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.shot figcaption {
+  color: var(--muted);
+  font-size: 0.9em;
+  text-align: center;
+  margin-top: 6px;
+}
+
+.indent p { text-indent: 0.5in; }

@@ -23,3 +23,10 @@ local.properties
 /.idea/deploymentTargetSelector.xml
 /.idea/deviceManager.xml
 /.idea/studiobot.xml
+
+# Jekyll local build files
+docs/_site/
+docs/.jekyll-cache/
+docs/vendor/
+docs/.bundle/
+docs/Gemfile.lock

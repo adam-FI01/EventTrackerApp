@@ -1,0 +1,24 @@
+title: Adam Fine | CS-499 ePortfolio
+author: Adam Fine
+repo: https://github.com/adam-FI01/EventTrackerApp
+
+# The site lives at adam-fi01.github.io/EventTrackerApp
+baseurl: "/EventTrackerApp"
+
+# Top menu
+nav:
+  - title: Home
+    url: /
+  - title: Self-Assessment
+    url: /self-assessment.html
+  - title: Software Design
+    url: /enhancement-one.html
+  - title: Algorithms
+    url: /enhancement-two.html
+  - title: Databases
+    url: /enhancement-three.html
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - vendor

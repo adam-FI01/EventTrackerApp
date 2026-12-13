@@ -1,0 +1,5 @@
+{% comment %} Shows an image from assets/images with a caption {% endcomment %}
+<figure class="shot{% if include.round %} round{% endif %}{% if include.full %} full{% endif %}">
+  <img src="{{ '/assets/images/' | append: include.file | relative_url }}" alt="{{ include.caption }}">
+  {% if include.caption %}<figcaption>{{ include.caption }}</figcaption>{% endif %}
+</figure>
