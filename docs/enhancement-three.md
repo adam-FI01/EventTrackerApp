@@ -27,3 +27,14 @@ subtitle: Moving to Room with hashed passwords and a safe upgrade
   {% include screenshot.html file="Enhancement Three/db-structure.png" caption="New User table stores a hash and salt, old tables kept as a backup" %}
   {% include screenshot.html file="Enhancement Three/unit-tests.png" caption="Database tests passing" full=true %}
 </div>
+
+<div class="card indent" markdown="1">
+### Narrative | Milestone Four
+
+I believe that this artifact can effectively demonstrate the skills of working with databases that I have learned throughout the SNHU computer science program. I chose this artifact for both this exact reason and because it is built on the last two sets of enhancements. The specific components that were worked on for this involved the inclusion of Room for the database while managing a migration path for users that were on the third version when Room was going to release on the fourth. This created the work of planning for both the “happy” path and the off chance the migration failed. The artifact improved with the inclusion of hashing passwords, data safety in the event a failed upgrade occurred, and general stability.
+
+I would say that I exceeded the outcomes for the third set of enhancements as the changes provided take care of the database work in an effortless and safe manner from the user perspective. The passwords being hashed now provides an additional level of security with the raw credentials never saving in the database. I also improved the user management within the application by ensuring the events saved never leak to another user.
+
+A challenge I learned from involved the enhancement for hashing the user passwords. The biggest challenge within this is that it took time for me to understand what salt is regarding hashing. The process I learned was that the user will “give” a password when signing up that we then encrypt via PBKDF2. To encrypt it with PBKDF2, the app will have to generate salt on user creation. If we failed to do this, basic hashing would still show the same string if multiple users have the same password. Salt will then mix with the encrypted password that will result in a unique string in which we save to the database. When the user signs in again, we will again take their password, encrypt it, add salt to it, and compare that value to what we have saved to the database. Thankfully there is a lot of implementations of this on Stack Overflow but was still a challenge trusting that the values were really hashed.
+
+</div>
