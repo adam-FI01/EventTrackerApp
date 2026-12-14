@@ -65,6 +65,34 @@ class EventSearchIndexTest {
     }
 
     @Test
+    fun findSplit_countsPastEvents() {
+        // Two past events come before the split
+        assertEquals(2, index.findSplit(now))
+    }
+
+    @Test
+    fun findSplit_eventAtNowIsUpcoming() {
+        val dentist = EventDates.parse("12/02/2026", "14:30")!!
+        assertEquals(listOf(2, 1, 5), ids(index.search("", upcoming = true, now = dentist)))
+    }
+
+    @Test
+    fun findSplit_allPastOrAllFuture() {
+        val early = EventDates.parse("01/01/2020", "00:00")!!
+        val late = EventDates.parse("01/01/2030", "00:00")!!
+        assertEquals(0, index.findSplit(early))
+        assertEquals(4, index.findSplit(late))
+        assertEquals(listOf(5), ids(index.search("", upcoming = true, now = late)))
+    }
+
+    @Test
+    fun findSplit_emptyList() {
+        val empty = EventSearchIndex(emptyList())
+        assertEquals(0, empty.findSplit(now))
+        assertTrue(empty.search("", upcoming = true, now = now).isEmpty())
+    }
+
+    @Test
     fun parse_rejectsImpossibleDates() {
         assertNull(EventDates.parse("13/45/2026", "10:00"))
         assertNull(EventDates.parse("12/01/2026", "25:00"))

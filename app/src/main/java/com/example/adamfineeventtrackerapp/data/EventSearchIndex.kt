@@ -5,14 +5,13 @@ data class EventListItem(
     val event: Event,
     val readableDate: String,
     val startsAt: Long? // null if the date is bad
-) {
-    fun isUpcoming(now: Long): Boolean = startsAt == null || startsAt >= now
-}
+)
 
 // Sorts events and maps each word to event ids
 class EventSearchIndex(events: List<Event>) {
 
     private val items: List<EventListItem>
+    private val goodDateCount: Int
     private val wordIndex = HashMap<String, MutableSet<Int>>()
 
     init {
@@ -22,6 +21,7 @@ class EventSearchIndex(events: List<Event>) {
         val goodDates = allItems.filter { it.startsAt != null }.sortedBy { it.startsAt }
         val badDates = allItems.filter { it.startsAt == null }
         items = goodDates + badDates
+        goodDateCount = goodDates.size
 
         for (item in items) {
             val text = "${item.event.eventName} ${item.event.eventLocation} ${item.readableDate}"
@@ -33,10 +33,13 @@ class EventSearchIndex(events: List<Event>) {
 
     fun search(query: String, upcoming: Boolean, now: Long): List<EventListItem> {
         val words = splitWords(query)
-        val results = mutableListOf<EventListItem>()
 
-        for (item in items) {
-            if (item.isUpcoming(now) != upcoming) continue
+        // Past events are before the split, upcoming are after
+        val split = findSplit(now)
+        val slice = if (upcoming) items.subList(split, items.size) else items.subList(0, split)
+
+        val results = mutableListOf<EventListItem>()
+        for (item in slice) {
             if (matchesAllWords(item.event.eventId, words)) {
                 results.add(item)
             }
@@ -44,6 +47,21 @@ class EventSearchIndex(events: List<Event>) {
 
         // Newest past event first
         return if (upcoming) results else results.reversed()
+    }
+
+    // Binary search for the first event that starts at or after now
+    fun findSplit(now: Long): Int {
+        var low = 0
+        var high = goodDateCount
+        while (low < high) {
+            val mid = (low + high) / 2
+            if (items[mid].startsAt!! < now) {
+                low = mid + 1
+            } else {
+                high = mid
+            }
+        }
+        return low
     }
 
     private fun matchesAllWords(eventId: Int, words: List<String>): Boolean {
